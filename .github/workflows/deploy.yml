@@ -49,7 +49,7 @@ jobs:
 
   cp-build-push-scan-and-deploy:
     name: Build, Push, Scan and Deploy to Cloud Platform
-    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push-deploy.yml@7152e5b52e016ee20bca10b13d716c4f087599b4 # v0.2.1
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push-deploy.yml@b5dea0b915de80b882754558754e1438a1775531 # v0.2.5
     permissions:
       contents: read
       id-token: write
@@ -82,7 +82,7 @@ jobs:
       artifact-metadata: write
     steps:
       - name: Set up AWS credentials for ECR and Kubernetes
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ secrets.DEV_ECR_ROLE_TO_ASSUME }}
           aws-region: ${{ vars.DEV_ECR_REGION }}

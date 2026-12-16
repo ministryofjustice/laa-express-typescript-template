@@ -21,4 +21,4 @@ The `.github/workflows/publish-documenation.yml` workflow is used to publish the
 
 ## How to configure your GitHub settings
 - [Enable GitHub pages](https://docs.github.com/en/pages/quickstart) for the repo
-- Under `Build and deployment`, select the `Source` to be `GitHub Actions`. This will use the `.github/workflows/publish-documenation.yml` workflow 
+- Under `Build and deployment`, select the `Source` to be `GitHub Actions`. This will use the `.github/workflows/publish-documenation.yml` workflow

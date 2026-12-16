@@ -38,7 +38,7 @@ This project pins Yarn 4.9.2 in the `packageManager` field of `package.json`. Co
    # Should output: 4.9.2
    ```
 
-**To Note:** 
+**To Note:**
 - Corepack automatically uses the Yarn version specified in the `packageManager` field of `package.json`. No additional setup is required once corepack is enabled
 - Corepack is the preferred `yarn` way, to install the package manager, instead of `npm install -g yarn` in your ci/cd pipeline
 - `yarn install --immutable` ensures that the lockfile (`yarn.lock`) is not modified during the installation process
@@ -70,7 +70,7 @@ yarn build
 yarn dev
 ```
 
-Then, load http://localhost:3000/ in your browser to access the app.
+Then, load <http://localhost:3000/> in your browser to access the app.
 
 #### Install dependencies and run application for production
 ```shell
@@ -102,7 +102,7 @@ Prerequisites, Docker Desktop
   ```shell
   docker run -d -p 8888:3000 your-repo-name:latest
   ```
-  (The application should be running at http://localhost:8888)
+  (The application should be running at <http://localhost:8888>)
 
 - To stop the container
 
@@ -116,7 +116,7 @@ Prerequisites, Docker Desktop
   ```
 
 ### GitHub Actions
-- The `Publish documentation` workflow has been disabled in this GitHub template repo. Make sure you enable it and change config as required, when setting up your project. 
+- The `Publish documentation` workflow has been disabled in this GitHub template repo. Make sure you enable it and change config as required, when setting up your project.
 
 ### Licence
 

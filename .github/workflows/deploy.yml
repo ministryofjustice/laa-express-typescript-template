@@ -4,6 +4,15 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+  schedule:
+    - cron: "0 08 * * mon"
+      timezone: "Europe/London"
   workflow_dispatch:
 
 permissions: {}
@@ -54,6 +63,7 @@ jobs:
     uses: $/.github/workflows/playwright.yml
 
   cp-build-push-scan-and-deploy:
+    if: github.event.pull_request.merged == true
     name: Build, Push, Scan and Deploy to Cloud Platform
     uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push-deploy.yml@b5dea0b915de80b882754558754e1438a1775531 # v0.2.5
     permissions:
@@ -77,6 +87,7 @@ jobs:
       KUBE_CERT: ${{ secrets.DEV_KUBE_CERT }}
 
   generate-sbom:
+    if: github.event.pull_request.merged == true
     needs: cp-build-push-scan-and-deploy
     name: Generate Software Bill of Materials (SBOM)
     runs-on: ubuntu-latest

@@ -24,6 +24,12 @@ jobs:
       - name: Run ESLint
         run: yarn lint
 
+  megalinter:
+    name: Megalinter
+    uses: ministryofjustice/laa-reusable-github-actions@sre-292-mega-linter-implementation
+    with:
+      pr_fixes_apply: true
+
   code-security-audit:
     name: Code Security Audit
     runs-on: ubuntu-latest

@@ -4,6 +4,15 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+  schedule:
+    - cron: "0 08 * * mon"
+      timezone: "Europe/London"
   workflow_dispatch:
 
 permissions: {}
@@ -23,6 +32,17 @@ jobs:
 
       - name: Run ESLint
         run: yarn lint
+
+  megalinter:
+    name: Megalinter
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/mega-linter.yml@sre-292-mega-linter-implementation
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+      security-events: write
+    with:
+      pr_fixes_apply: true
 
   code-security-audit:
     name: Code Security Audit
@@ -48,6 +68,7 @@ jobs:
     uses: $/.github/workflows/playwright.yml
 
   cp-build-push-scan-and-deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Build, Push, Scan and Deploy to Cloud Platform
     uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push-deploy.yml@b5dea0b915de80b882754558754e1438a1775531 # v0.2.5
     permissions:
@@ -59,7 +80,7 @@ jobs:
       app_name: laa-express-typescript-template
       helm_release_name: laa-express-typescript-template
       helm_chart: ./laa-generic-helm-chart
-      helm_values_path: ./deploy/your-repo-name/values/values-dev.yaml
+      helm_values_path: ./deploy/laa-express-typescript-template/values/values-dev.yaml
       ecr_repository: ${{ vars.DEV_ECR_REPOSITORY }}
     secrets:
       SNYK_CLIENT_ID: ${{ secrets.SNYK_CLIENT_ID }}
@@ -71,6 +92,7 @@ jobs:
       KUBE_CERT: ${{ secrets.DEV_KUBE_CERT }}
 
   generate-sbom:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: cp-build-push-scan-and-deploy
     name: Generate Software Bill of Materials (SBOM)
     runs-on: ubuntu-latest

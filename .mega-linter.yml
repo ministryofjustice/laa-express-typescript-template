@@ -20,4 +20,3 @@ ACTION_ZIZMOR_PRE_COMMANDS:
     continue_if_failed: false
 
 ACTION_ZIZMOR_CLI_EXECUTABLE: /tmp/zizmor/bin/zizmor
-ACTION_ZIZMOR_ARGUMENTS: --format github

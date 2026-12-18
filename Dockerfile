@@ -1,9 +1,4 @@
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
-# The pinned base image predates the Alpine zlib security fix.
-# Check https://hub.docker.com/_/node for refreshed images, then verify with:
-# docker run --rm --entrypoint sh <candidate-image> -c 'apk list --installed zlib'
-# Remove this workaround once the pinned image includes zlib >= 1.3.2-r1.
-RUN apk add --no-cache 'zlib>=1.3.2-r1'
+FROM node:26.15.0-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS base
 WORKDIR /app
 
 # Install dependencies and build the application in a stage that isn't shipped.

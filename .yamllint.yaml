@@ -4,3 +4,4 @@ rules:
   document-start: disable # Disables error relating to `---` at the start of a document
   line-length: disable
   truthy: disable
+  comments-indentation: disable

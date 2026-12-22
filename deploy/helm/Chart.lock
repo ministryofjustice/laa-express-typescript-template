@@ -1,0 +1,6 @@
+dependencies:
+- name: laa-generic-app
+  repository: https://ministryofjustice.github.io/laa-helm-charts
+  version: 1.0.0
+digest: sha256:baf3fe3259eb642661afc85ac4ba3ea065f6b26eb27c541b88827c82093ce70e
+generated: "2026-12-22T13:58:53.907793Z"

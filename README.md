@@ -118,6 +118,14 @@ Prerequisites, Docker Desktop
 ### GitHub Actions
 - The `Publish documentation` workflow has been disabled in this GitHub template repo. Make sure you enable it and change config as required, when setting up your project. 
 
+### Cloud Platform deployment
+
+The CI/CD workflow automatically deploys to development on pushes to `main`, including merged pull requests. It can also be started manually.
+
+Dependabot updates the `laa-generic-app` dependency in `deploy/helm`. To update it manually, edit `Chart.yaml`, run `helm dependency update ./deploy/helm`, and commit `Chart.lock`.
+
+The production deployment is commented out. Before enabling it, configure the `production` GitHub environment and approvals, `PROD_KUBE_NAMESPACE`, `PROD_KUBE_TOKEN` and `PROD_KUBE_CERT` repository or organisation secrets, and `values-production.yaml`. Ensure production can pull the dev ECR image and has the referenced application secret; update `KUBE_CLUSTER` if it uses a different cluster.
+
 ### Licence
 
 [Licence](./LICENSE)

@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+  # Temporary: test this deployment change on its pull request.
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions: {}
@@ -47,9 +51,10 @@ jobs:
     name: Playwright Tests
     uses: $/.github/workflows/playwright.yml
 
-  cp-build-push-scan-and-deploy:
-    name: Build, Push, Scan and Deploy to Cloud Platform
-    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push-deploy.yml@b5dea0b915de80b882754558754e1438a1775531 # v0.2.5
+  cp-build-push-scan:
+    name: Build, Push and Scan
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'use-laa-helm-chart') }}
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push.yml@b5dea0b915de80b882754558754e1438a1775531 # v0.2.5
     permissions:
       contents: read
       id-token: write
@@ -57,21 +62,53 @@ jobs:
       security-events: write
     with:
       app_name: laa-express-typescript-template
-      helm_release_name: laa-express-typescript-template
-      helm_chart: ./laa-generic-helm-chart
-      helm_values_path: ./deploy/your-repo-name/values/values-dev.yaml
       ecr_repository: ${{ vars.DEV_ECR_REPOSITORY }}
     secrets:
       SNYK_CLIENT_ID: ${{ secrets.SNYK_CLIENT_ID }}
       SNYK_CLIENT_SECRET: ${{ secrets.SNYK_CLIENT_SECRET }}
       ECR_ROLE_TO_ASSUME: ${{ secrets.DEV_ECR_ROLE_TO_ASSUME }}
+
+  cp-deploy-development:
+    name: Deploy to Development
+    needs: cp-build-push-scan
+    uses: $/.github/workflows/cp-deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      image_registry: ${{ needs.cp-build-push-scan.outputs.image_registry }}
+      image_repo: ${{ needs.cp-build-push-scan.outputs.image_repo }}
+      image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
+      helm_values_path: ./deploy/helm/values-dev.yaml
+    secrets:
       KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
       KUBE_NAMESPACE: ${{ secrets.DEV_KUBE_NAMESPACE }}
       KUBE_TOKEN: ${{ secrets.DEV_KUBE_TOKEN }}
       KUBE_CERT: ${{ secrets.DEV_KUBE_CERT }}
 
+  # Example production deployment. Configure the production environment,
+  # secrets, chart values, and image access before uncommenting.
+  # cp-deploy-production:
+  #   name: Deploy to Production
+  #   needs: [cp-build-push-scan, cp-deploy-development]
+  #   uses: ./.github/workflows/cp-deploy.yml
+  #   permissions:
+  #     contents: read
+  #     id-token: write
+  #   with:
+  #     image_registry: ${{ needs.cp-build-push-scan.outputs.image_registry }}
+  #     image_repo: ${{ needs.cp-build-push-scan.outputs.image_repo }}
+  #     image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
+  #     helm_values_path: ./deploy/helm/values-production.yaml
+  #     environment: production
+  #   secrets:
+  #     KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
+  #     KUBE_NAMESPACE: ${{ secrets.PROD_KUBE_NAMESPACE }}
+  #     KUBE_TOKEN: ${{ secrets.PROD_KUBE_TOKEN }}
+  #     KUBE_CERT: ${{ secrets.PROD_KUBE_CERT }}
+
   generate-sbom:
-    needs: cp-build-push-scan-and-deploy
+    needs: cp-deploy-development
     name: Generate Software Bill of Materials (SBOM)
     runs-on: ubuntu-latest
     permissions:

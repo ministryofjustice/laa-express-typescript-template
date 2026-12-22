@@ -1,0 +1,9 @@
+apiVersion: v2
+name: laa-express-typescript-template
+description: Cloud Platform deployment for the Express TypeScript template
+type: application
+version: 0.1.0
+dependencies:
+  - name: laa-generic-app
+    version: "1.0.0"
+    repository: https://ministryofjustice.github.io/laa-helm-charts

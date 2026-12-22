@@ -1,0 +1,53 @@
+name: Deploy local chart to Cloud Platform
+
+on:
+  workflow_call:
+    inputs:
+      image_registry:
+        required: true
+        type: string
+      image_repo:
+        required: true
+        type: string
+      image_tag:
+        required: true
+        type: string
+      helm_values_path:
+        required: false
+        type: string
+        default: ./deploy/helm/values-dev.yaml
+      environment:
+        required: false
+        type: string
+    secrets:
+      KUBE_CLUSTER:
+        required: true
+      KUBE_NAMESPACE:
+        required: true
+      KUBE_TOKEN:
+        required: true
+      KUBE_CERT:
+        required: true
+
+permissions: {}
+
+jobs:
+  deploy:
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-deploy.yml@b5dea0b915de80b882754558754e1438a1775531 # v0.2.5
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      image_registry: ${{ inputs.image_registry }}
+      image_repo: ${{ inputs.image_repo }}
+      image_tag: ${{ inputs.image_tag }}
+      environment: ${{ inputs.environment }}
+      helm_release_name: laa-express-typescript-template
+      helm_chart: ./deploy/helm
+      helm_values_path: ${{ inputs.helm_values_path }}
+      helm_additional_args: >-
+        --dependency-update
+        --set-string laa-generic-app.image.registry=${{ inputs.image_registry }}
+        --set-string laa-generic-app.image.repository=${{ inputs.image_repo }}
+        --set-string laa-generic-app.image.tag=${{ inputs.image_tag }}
+    secrets: inherit

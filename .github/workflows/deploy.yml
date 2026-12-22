@@ -82,6 +82,27 @@ jobs:
       KUBE_TOKEN: ${{ secrets.DEV_KUBE_TOKEN }}
       KUBE_CERT: ${{ secrets.DEV_KUBE_CERT }}
 
+  # Example staging deployment. Configure the staging environment,
+  # secrets, chart values, and image access before uncommenting.
+  # cp-deploy-staging:
+  #   name: Deploy to Staging
+  #   needs: [cp-build-push-scan, cp-deploy-development]
+  #   uses: ./.github/workflows/cp-deploy.yml
+  #   permissions:
+  #     contents: read
+  #     id-token: write
+  #   with:
+  #     image_registry: ${{ needs.cp-build-push-scan.outputs.image_registry }}
+  #     image_repo: ${{ needs.cp-build-push-scan.outputs.image_repo }}
+  #     image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
+  #     helm_values_path: ./deploy/helm/values-staging.yaml
+  #     environment: staging
+  #   secrets:
+  #     KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
+  #     KUBE_NAMESPACE: ${{ secrets.STAGING_KUBE_NAMESPACE }}
+  #     KUBE_TOKEN: ${{ secrets.STAGING_KUBE_TOKEN }}
+  #     KUBE_CERT: ${{ secrets.STAGING_KUBE_CERT }}
+
   # Example production deployment. Configure the production environment,
   # secrets, chart values, and image access before uncommenting.
   # cp-deploy-production:

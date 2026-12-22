@@ -124,7 +124,7 @@ The CI/CD workflow automatically deploys to development on pushes to `main`, inc
 
 Dependabot updates the `laa-generic-app` dependency in `deploy/helm`. To update it manually, edit `Chart.yaml`, run `helm dependency update ./deploy/helm`, and commit `Chart.lock`.
 
-The production deployment is commented out. Before enabling it, configure the `production` GitHub environment and approvals, `PROD_KUBE_NAMESPACE`, `PROD_KUBE_TOKEN` and `PROD_KUBE_CERT` repository or organisation secrets, and `values-production.yaml`. Ensure production can pull the dev ECR image and has the referenced application secret; update `KUBE_CLUSTER` if it uses a different cluster.
+The staging and production deployments are commented out and independently follow development. Before enabling either, configure its GitHub environment and approvals, the `STAGING_KUBE_*` or `PROD_KUBE_*` repository or organisation secrets (`NAMESPACE`, `TOKEN` and `CERT`), and the corresponding values file. Ensure the cluster can pull the dev ECR image and has the referenced application secret; update `KUBE_CLUSTER` if it uses a different cluster.
 
 ### Licence
 

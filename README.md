@@ -11,7 +11,7 @@ View the [full technical documentation on the LAA Developer Portal](https://deve
 ## Get Started
 ### Prerequisites
 
-- node stable version [26.15.0](https://nodejs.org/en/blog/release/v26.15.0/)
+- node stable version [26.15.1](https://nodejs.org/en/blog/release/v26.15.1/)
 - [Yarn 4.9.2](https://yarnpkg.com/) package manager (see installation instructions below)
 - TypeScript 6.0.3
 

@@ -1,4 +1,8 @@
-FROM node:26.15.0-alpine@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS base
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
+# The pinned base contains BusyBox versions affected by SNYK-ALPINE325-BUSYBOX-24543456.
+# Before removing these pins, check all supported base image architectures have
+# fixed versions (>= 1.38.0-r12), then scan the rebuilt image with Snyk.
+RUN apk add --no-cache 'busybox>=1.38.0-r12'
 WORKDIR /app
 
 # Install dependencies and build the application in a stage that isn't shipped.

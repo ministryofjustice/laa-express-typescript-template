@@ -1,9 +1,8 @@
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
-# The pinned base image predates the Alpine zlib security fix.
-# Check https://hub.docker.com/_/node for refreshed images, then verify with:
-# docker run --rm --entrypoint sh <candidate-image> -c 'apk list --installed zlib'
-# Remove this workaround once the pinned image includes zlib >= 1.3.2-r1.
-RUN apk add --no-cache 'zlib>=1.3.2-r1'
+FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
+# The pinned base contains BusyBox versions affected by SNYK-ALPINE325-BUSYBOX-24543456.
+# Before removing these pins, check all supported base image architectures have
+# fixed versions (>= 1.38.0-r12), then scan the rebuilt image with Snyk.
+RUN apk add --no-cache 'busybox>=1.38.0-r12'
 WORKDIR /app
 
 # Install dependencies and build the application in a stage that isn't shipped.

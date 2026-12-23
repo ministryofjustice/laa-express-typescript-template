@@ -14,7 +14,7 @@ View the [full technical documentation on the LAA Developer Portal](https://deve
 
 ### Prerequisites
 
-- node stable version [26.9.0](https://nodejs.org/en/blog/release/v26.9.0/)
+- node stable version [26.15.1](https://nodejs.org/en/blog/release/v26.15.1/)
 - [Yarn 4.9.2](https://yarnpkg.com/) package manager (see installation instructions below)
 - TypeScript 6.0.3
 
@@ -127,6 +127,14 @@ Prerequisites, Docker Desktop
 ### GitHub Actions
 
 - The `Publish documentation` workflow has been disabled in this GitHub template repo. Make sure you enable it and change config as required, when setting up your project.
+
+### Cloud Platform deployment
+
+The CI/CD workflow automatically deploys to development on pushes to `main`, including merged pull requests. It can also be started manually.
+
+Dependabot updates the `laa-generic-app` dependency in `deploy/helm`. To update it manually, edit `Chart.yaml`, run `helm dependency update ./deploy/helm`, and commit `Chart.lock`.
+
+The staging and production deployments are commented out and independently follow development. Before enabling either, configure its GitHub environment and approvals, the `STAGING_KUBE_*` or `PROD_KUBE_*` repository or organisation secrets (`NAMESPACE`, `TOKEN` and `CERT`), and the corresponding values file. Ensure the cluster can pull the dev ECR image and has the referenced application secret; update `KUBE_CLUSTER` if it uses a different cluster.
 
 ### Licence
 

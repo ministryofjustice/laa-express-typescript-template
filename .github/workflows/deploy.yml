@@ -4,6 +4,15 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+  schedule:
+    - cron: "0 08 * * mon"
+      timezone: "Europe/London"
   workflow_dispatch:
 
 permissions: {}
@@ -23,6 +32,17 @@ jobs:
 
       - name: Run ESLint
         run: yarn lint
+
+  megalinter:
+    name: Megalinter
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/mega-linter.yml@sre-292-mega-linter-implementation
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+      security-events: write
+    with:
+      pr_fixes_apply: true
 
   code-security-audit:
     name: Code Security Audit

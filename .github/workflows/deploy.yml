@@ -50,7 +50,7 @@ jobs:
   cp-build-push-scan:
     name: Build, Push and Scan
     if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'use-laa-helm-chart') }}
-    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push.yml@b5dea0b915de80b882754558754e1438a1775531 # v0.2.5
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push.yml@8ba147bb28eee2430d0501c836c86da38f9a703f # v0.3.0
     permissions:
       contents: read
       id-token: write
@@ -136,7 +136,7 @@ jobs:
       artifact-metadata: write
     steps:
       - name: Set up AWS credentials for ECR and Kubernetes
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.DEV_ECR_ROLE_TO_ASSUME }}
           aws-region: ${{ vars.DEV_ECR_REGION }}

@@ -41,6 +41,7 @@ jobs:
       contents: write
       pull-requests: write
       security-events: write
+      statuses: write
     with:
       pr_fixes_apply: true
 

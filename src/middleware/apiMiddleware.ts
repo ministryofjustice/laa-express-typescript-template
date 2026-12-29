@@ -12,6 +12,7 @@ import type { Request, Response, NextFunction } from 'express';
 import type { AxiosInstanceWrapper } from '#types/axios-instance-wrapper.js';
 import type { InternalAxiosRequestConfig, AxiosError } from 'axios';
 import { logger, stripQuery } from '#src/scripts/helpers/logging.js';
+import { getCorrelationId, REQUEST_ID_HEADER } from '#middleware/correlationIdMiddleware.js';
 
 const DEFAULT_TIMEOUT = 5000;
 const HTTP_UNAUTHORIZED = 401;
@@ -89,6 +90,18 @@ export function createApiMiddleware(config: ApiMiddlewareConfig = {}) {
         ...defaultHeaders
       },
     });
+
+    // Forward correlation IDs independently of debug/interceptor logging
+    axiosWrapper.axiosInstance.interceptors.request.use(
+      (config: InternalAxiosRequestConfig) => {
+        const correlationId = getCorrelationId();
+        if (correlationId !== undefined) {
+          config.headers.set(REQUEST_ID_HEADER, correlationId);
+        }
+        return config;
+      },
+      async (error: unknown) => await Promise.reject(toError(error))
+    );
 
     // Add request logging interceptor if enabled
     if (enableLogging) {

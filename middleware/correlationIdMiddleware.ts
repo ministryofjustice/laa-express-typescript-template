@@ -6,10 +6,39 @@ interface RequestContext {
   correlationId: string;
 }
 
-/** Header used to return the correlation ID */
+/** Backward-compatible header used to return the correlation ID */
 export const CORRELATION_ID_HEADER = 'X-Correlation-ID';
 
+/** Preferred incoming and outbound header for cross-service correlation */
+export const REQUEST_ID_HEADER = 'X-Request-ID';
+
+/** Header used by Cloud Platform services to pass the request ID */
+export const REQUEST_ID_FROM_CLA = 'request_id';
+
+const MAX_REQUEST_ID_LENGTH = 128;
+const MIN_REQUEST_ID_LENGTH = 1;
+const ALLOWED_REQUEST_ID_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-';
+
 const asyncLocalStorage = new AsyncLocalStorage<RequestContext>();
+
+/**
+ * Find and validate an incoming correlation ID.
+ * @param {Request} req - Express request object
+ * @returns {string | undefined} Valid incoming request ID
+ */
+export function getIncomingRequestId(req: Request): string | undefined {
+  const candidates = [
+    req.header(REQUEST_ID_HEADER),
+    req.header(REQUEST_ID_FROM_CLA),
+    req.header(CORRELATION_ID_HEADER),
+  ];
+  return candidates.find((candidate) =>
+    candidate !== undefined
+    && candidate.length <= MAX_REQUEST_ID_LENGTH
+    && candidate.length >= MIN_REQUEST_ID_LENGTH
+    && candidate.split('').every((character) => ALLOWED_REQUEST_ID_CHARACTERS.includes(character))
+  );
+}
 
 /**
  * Middleware to generate a correlation ID for each request, store it for the request's lifetime
@@ -21,10 +50,13 @@ const asyncLocalStorage = new AsyncLocalStorage<RequestContext>();
  */
 export function correlationIdMiddleware(req: Request, res: Response, next: NextFunction): void {
   const context: RequestContext = {
-    correlationId: randomUUID(),
+    correlationId: getIncomingRequestId(req) ?? randomUUID(),
   };
+  const { correlationId } = context;
 
-  res.setHeader(CORRELATION_ID_HEADER, context.correlationId);
+  req.headers[REQUEST_ID_HEADER.toLowerCase()] = correlationId;
+  res.setHeader(REQUEST_ID_HEADER, correlationId);
+  res.setHeader(CORRELATION_ID_HEADER, correlationId);
 
   asyncLocalStorage.run(context, () => {
     next();

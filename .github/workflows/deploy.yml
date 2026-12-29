@@ -47,9 +47,10 @@ jobs:
     name: Playwright Tests
     uses: $/.github/workflows/playwright.yml
 
-  cp-build-push-scan-and-deploy:
-    name: Build, Push, Scan and Deploy to Cloud Platform
-    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push-deploy.yml@7152e5b52e016ee20bca10b13d716c4f087599b4 # v0.2.1
+  cp-build-push-scan:
+    name: Build, Push and Scan
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'use-laa-helm-chart') }}
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-build-push.yml@8ba147bb28eee2430d0501c836c86da38f9a703f # v0.3.0
     permissions:
       contents: read
       id-token: write
@@ -57,21 +58,74 @@ jobs:
       security-events: write
     with:
       app_name: laa-express-typescript-template
-      helm_release_name: laa-express-typescript-template
-      helm_chart: ./laa-generic-helm-chart
-      helm_values_path: ./deploy/your-repo-name/values/values-dev.yaml
       ecr_repository: ${{ vars.DEV_ECR_REPOSITORY }}
     secrets:
       SNYK_CLIENT_ID: ${{ secrets.SNYK_CLIENT_ID }}
       SNYK_CLIENT_SECRET: ${{ secrets.SNYK_CLIENT_SECRET }}
       ECR_ROLE_TO_ASSUME: ${{ secrets.DEV_ECR_ROLE_TO_ASSUME }}
+
+  cp-deploy-development:
+    name: Deploy to Development
+    needs: cp-build-push-scan
+    uses: $/.github/workflows/cp-deploy.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      image_registry: ${{ needs.cp-build-push-scan.outputs.image_registry }}
+      image_repo: ${{ needs.cp-build-push-scan.outputs.image_repo }}
+      image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
+      helm_values_path: ./deploy/helm/values-dev.yaml
+    secrets:
       KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
       KUBE_NAMESPACE: ${{ secrets.DEV_KUBE_NAMESPACE }}
       KUBE_TOKEN: ${{ secrets.DEV_KUBE_TOKEN }}
       KUBE_CERT: ${{ secrets.DEV_KUBE_CERT }}
 
+  # Example staging deployment. Configure the staging environment,
+  # secrets, chart values, and image access before uncommenting.
+  # cp-deploy-staging:
+  #   name: Deploy to Staging
+  #   needs: [cp-build-push-scan, cp-deploy-development]
+  #   uses: ./.github/workflows/cp-deploy.yml
+  #   permissions:
+  #     contents: read
+  #     id-token: write
+  #   with:
+  #     image_registry: ${{ needs.cp-build-push-scan.outputs.image_registry }}
+  #     image_repo: ${{ needs.cp-build-push-scan.outputs.image_repo }}
+  #     image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
+  #     helm_values_path: ./deploy/helm/values-staging.yaml
+  #     environment: staging
+  #   secrets:
+  #     KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
+  #     KUBE_NAMESPACE: ${{ secrets.STAGING_KUBE_NAMESPACE }}
+  #     KUBE_TOKEN: ${{ secrets.STAGING_KUBE_TOKEN }}
+  #     KUBE_CERT: ${{ secrets.STAGING_KUBE_CERT }}
+
+  # Example production deployment. Configure the production environment,
+  # secrets, chart values, and image access before uncommenting.
+  # cp-deploy-production:
+  #   name: Deploy to Production
+  #   needs: [cp-build-push-scan, cp-deploy-development]
+  #   uses: ./.github/workflows/cp-deploy.yml
+  #   permissions:
+  #     contents: read
+  #     id-token: write
+  #   with:
+  #     image_registry: ${{ needs.cp-build-push-scan.outputs.image_registry }}
+  #     image_repo: ${{ needs.cp-build-push-scan.outputs.image_repo }}
+  #     image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
+  #     helm_values_path: ./deploy/helm/values-production.yaml
+  #     environment: production
+  #   secrets:
+  #     KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
+  #     KUBE_NAMESPACE: ${{ secrets.PROD_KUBE_NAMESPACE }}
+  #     KUBE_TOKEN: ${{ secrets.PROD_KUBE_TOKEN }}
+  #     KUBE_CERT: ${{ secrets.PROD_KUBE_CERT }}
+
   generate-sbom:
-    needs: cp-build-push-scan-and-deploy
+    needs: cp-deploy-development
     name: Generate Software Bill of Materials (SBOM)
     runs-on: ubuntu-latest
     permissions:
@@ -82,17 +136,17 @@ jobs:
       artifact-metadata: write
     steps:
       - name: Set up AWS credentials for ECR and Kubernetes
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.DEV_ECR_ROLE_TO_ASSUME }}
           aws-region: ${{ vars.DEV_ECR_REGION }}
 
       - name: Login to AWS ECR
         id: ecr-login
-        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
 
       - name: Generate Syft SBOM
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: ${{ steps.ecr-login.outputs.registry }}/${{ vars.DEV_ECR_REPOSITORY }}:${{ github.sha }}
           output-file: sbom-${{ github.sha }}.spdx.json

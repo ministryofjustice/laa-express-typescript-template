@@ -5,17 +5,20 @@
  * This allows for cleaner imports throughout the application.
  *
  * Usage:
- * import { devLog, safeString, formatDate } from '#src/scripts/helpers';
+ * import { safeString, formatDate, isDevelopment, logger } from '#src/scripts/helpers';
  */
 
-// Development logging utilities
+// Environment utilities
 export {
-  devLog,
-  devWarn,
-  devError,
-  devDebug,
-  isDevelopment
-} from './devLogger.js';
+  isDevelopment,
+  isProduction,
+  isTest
+} from './environmentUtils.js';
+
+// Logging utilities
+export {
+  logger
+} from './logging.js';
 
 // Data transformation utilities
 export {

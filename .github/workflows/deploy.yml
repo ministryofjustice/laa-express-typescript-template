@@ -67,7 +67,7 @@ jobs:
   cp-deploy-development:
     name: Deploy to Development
     needs: cp-build-push-scan
-    uses: $/.github/workflows/cp-deploy.yml
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-deploy.yml@8dc714e7c2ce7b2b65540b2f9c9dbbbd5d378edc # v0.4.2
     permissions:
       contents: read
       id-token: write
@@ -76,6 +76,13 @@ jobs:
       image_repo: ${{ needs.cp-build-push-scan.outputs.image_repo }}
       image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
       helm_values_path: ./deploy/helm/values-dev.yaml
+      helm_release_name: laa-express-typescript-template
+      helm_chart: ./deploy/helm
+      helm_additional_args: >-
+        --dependency-update
+        --set-string laa-generic-app.image.registry=${{ needs.cp-build-push-scan.outputs.image_registry }}
+        --set-string laa-generic-app.image.repository=${{ needs.cp-build-push-scan.outputs.image_repo }}
+        --set-string laa-generic-app.image.tag=${{ needs.cp-build-push-scan.outputs.image_tag }}
     secrets:
       KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
       KUBE_NAMESPACE: ${{ secrets.DEV_KUBE_NAMESPACE }}
@@ -86,8 +93,8 @@ jobs:
   # secrets, chart values, and image access before uncommenting.
   # cp-deploy-staging:
   #   name: Deploy to Staging
-  #   needs: [cp-build-push-scan, cp-deploy-development]
-  #   uses: ./.github/workflows/cp-deploy.yml
+  #   needs: [cp-deploy-development]
+  #   uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-deploy.yml@8dc714e7c2ce7b2b65540b2f9c9dbbbd5d378edc # v0.4.2
   #   permissions:
   #     contents: read
   #     id-token: write
@@ -97,6 +104,13 @@ jobs:
   #     image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
   #     helm_values_path: ./deploy/helm/values-staging.yaml
   #     environment: staging
+  #     helm_release_name: laa-express-typescript-template
+  #     helm_chart: ./deploy/helm
+  #     helm_additional_args: >-
+  #       --dependency-update
+  #       --set-string laa-generic-app.image.registry=${{ needs.cp-build-push-scan.outputs.image_registry }}
+  #       --set-string laa-generic-app.image.repository=${{ needs.cp-build-push-scan.outputs.image_repo }}
+  #       --set-string laa-generic-app.image.tag=${{ needs.cp-build-push-scan.outputs.image_tag }}
   #   secrets:
   #     KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
   #     KUBE_NAMESPACE: ${{ secrets.STAGING_KUBE_NAMESPACE }}
@@ -107,8 +121,8 @@ jobs:
   # secrets, chart values, and image access before uncommenting.
   # cp-deploy-production:
   #   name: Deploy to Production
-  #   needs: [cp-build-push-scan, cp-deploy-development]
-  #   uses: ./.github/workflows/cp-deploy.yml
+  #   needs: [cp-deploy-staging]
+  #   uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-deploy.yml@8dc714e7c2ce7b2b65540b2f9c9dbbbd5d378edc # v0.4.2
   #   permissions:
   #     contents: read
   #     id-token: write
@@ -118,6 +132,13 @@ jobs:
   #     image_tag: ${{ needs.cp-build-push-scan.outputs.image_tag }}
   #     helm_values_path: ./deploy/helm/values-production.yaml
   #     environment: production
+  #     helm_release_name: laa-express-typescript-template
+  #     helm_chart: ./deploy/helm
+  #     helm_additional_args: >-
+  #       --dependency-update
+  #       --set-string laa-generic-app.image.registry=${{ needs.cp-build-push-scan.outputs.image_registry }}
+  #       --set-string laa-generic-app.image.repository=${{ needs.cp-build-push-scan.outputs.image_repo }}
+  #       --set-string laa-generic-app.image.tag=${{ needs.cp-build-push-scan.outputs.image_tag }}
   #   secrets:
   #     KUBE_CLUSTER: ${{ secrets.KUBE_CLUSTER }}
   #     KUBE_NAMESPACE: ${{ secrets.PROD_KUBE_NAMESPACE }}

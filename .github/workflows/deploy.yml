@@ -93,7 +93,7 @@ jobs:
   # secrets, chart values, and image access before uncommenting.
   # cp-deploy-staging:
   #   name: Deploy to Staging
-  #   needs: [cp-deploy-development]
+  #   needs: [cp-build-push-scan, cp-deploy-development]
   #   uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-deploy.yml@8dc714e7c2ce7b2b65540b2f9c9dbbbd5d378edc # v0.4.2
   #   permissions:
   #     contents: read
@@ -121,7 +121,7 @@ jobs:
   # secrets, chart values, and image access before uncommenting.
   # cp-deploy-production:
   #   name: Deploy to Production
-  #   needs: [cp-deploy-staging]
+  #   needs: [cp-build-push-scan, cp-deploy-staging]
   #   uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/cp-deploy.yml@8dc714e7c2ce7b2b65540b2f9c9dbbbd5d378edc # v0.4.2
   #   permissions:
   #     contents: read

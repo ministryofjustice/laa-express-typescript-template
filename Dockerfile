@@ -12,7 +12,7 @@ RUN npm install --global corepack@0.36.0 && corepack enable
 COPY package.json yarn.lock .yarnrc.yml ./
 
 # Copy manifests before source so source changes can reuse the dependency layer.
-RUN yarn install --immutable
+RUN yarn install --immutable && yarn cache clean --force
 COPY . .
 RUN NODE_ENV=production yarn build
 

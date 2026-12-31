@@ -4,25 +4,31 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - labeled
+  schedule:
+    - cron: "0 08 * * mon"
+      timezone: "Europe/London"
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
-  code-linting:
-    name: Code Linting
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup Node and Dependencies
-        uses: $/.github/actions/setup-node
-
-      - name: Run ESLint
-        run: yarn lint
+  megalinter:
+    name: Megalinter
+    uses: ministryofjustice/laa-reusable-github-actions/.github/workflows/mega-linter.yml@c59ca756cb24d806ca0797ab0d33a4139a894caf # 0.4.3
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+      security-events: write
+      statuses: write
+    with:
+      pr_fixes_apply: true
 
   code-security-audit:
     name: Code Security Audit
